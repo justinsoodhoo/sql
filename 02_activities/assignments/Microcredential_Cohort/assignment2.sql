@@ -23,7 +23,9 @@ Edit the appropriate columns -- you're making two edits -- and the NULL rows wil
 All the other rows will remain the same. */
 --QUERY 1
 
-
+SELECT 
+IFNULL (product_name || ', ' || product_size|| ' (' || product_qty_type || ')' , ' ,' || ' ,' || 'UNIT')
+FROM product
 
 
 --END QUERY
@@ -41,7 +43,12 @@ HINT: One of these approaches uses ROW_NUMBER() and one uses DENSE_RANK().
 Filter the visits to dates before April 29, 2022. */
 --QUERY 2
 
-
+SELECT 
+customer_id
+,market_date
+,row_number() OVER (PARTITION by customer_id ORDER by customer_id) as visits
+FROM customer_purchases
+WHERE market_date < '2022-04-29'
 
 
 --END QUERY
@@ -53,7 +60,18 @@ only the customer’s most recent visit.
 HINT: Do not use the previous visit dates filter. */
 --QUERY 3
 
-
+SELECT 
+customer_id
+,market_date
+FROM (
+	SELECT 
+	customer_id
+	,market_date
+	,row_number() OVER (PARTITION by customer_id ORDER by market_date DESC) as visits
+	FROM customer_purchases
+)
+WHERE visits = 1
+#subquery lets me filter using a column without calling the column in the main query!
 
 
 --END QUERY
@@ -66,7 +84,13 @@ You can make this a running count by including an ORDER BY in the window functio
 Filter the visits to dates before April 29, 2022. */
 --QUERY 4
 
-
+SELECT DISTINCT
+product_id
+,customer_id
+,  count() OVER (PARTITION by  customer_id ORDER by product_id) as repeat_purchases
+FROM customer_purchases
+WHERE market_date < '2022-04-29'
+ORDER by product_id ASC
 
 
 --END QUERY
@@ -85,7 +109,14 @@ Remove any trailing or leading whitespaces. Don't just use a case statement for 
 Hint: you might need to use INSTR(product_name,'-') to find the hyphens. INSTR will help split the column. */
 --QUERY 5
 
-
+SELECT 
+product_id
+,product_name
+,CASE WHEN product_name like '%-%'
+	THEN trim(substr(product_name,  instr(product_name, '-')+ 1, 8))
+	ELSE NULL
+	END as special_characteristic
+FROM product
 
 
 --END QUERY
@@ -94,7 +125,16 @@ Hint: you might need to use INSTR(product_name,'-') to find the hyphens. INSTR w
 /* 2. Filter the query to show any product_size value that contain a number with REGEXP. */
 --QUERY 6
 
-
+SELECT 
+product_id
+,product_name
+,product_size
+,CASE WHEN product_name like '%-%'
+	THEN trim(substr(product_name,  instr(product_name, '-')+ 1, 8))
+	ELSE NULL
+	END as special_characteristic
+FROM product
+WHERE product_size REGEXP '[0-9]'
 
 
 --END QUERY
