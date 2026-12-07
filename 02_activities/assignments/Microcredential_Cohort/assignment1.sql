@@ -196,6 +196,13 @@ and year are!
 Limit to 25 rows of output. */
 --QUERY 11
 
+SELECT
+customer_id
+,strftime('%m', market_date) as month
+,strftime('%Y', market_date) as year
+FROM customer_purchases
+ORDER by month DESC
+LIMIT 25
 
 
 
@@ -210,7 +217,15 @@ but remember, STRFTIME returns a STRING for your WHERE statement...
 AND be sure you remove the LIMIT from the previous query before aggregating!! */
 --QUERY 12
 
-
+SELECT
+customer_id
+,strftime('%m', market_date) as month
+,strftime('%Y', market_date) as year
+,sum(quantity*cost_per_quantity) as total_spend
+FROM customer_purchases
+WHERE  month == '04' 
+AND  year == '2022'
+GROUP BY customer_id
 
 
 --END QUERY
