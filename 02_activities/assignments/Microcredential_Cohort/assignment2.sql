@@ -227,7 +227,7 @@ FROM customer;
 SELECT 
 vendor_id
 , product_id
-, round(total_customers*bulk_purchase) as product_total
+, round((total_customers*bulk_purchase),2) as product_total
 FROM temp.vendor_i
 CROSS JOIN temp.cust
 GROUP by vendor_id, product_id
