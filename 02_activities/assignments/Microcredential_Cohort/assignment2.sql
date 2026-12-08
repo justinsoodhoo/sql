@@ -46,7 +46,7 @@ Filter the visits to dates before April 29, 2022. */
 SELECT 
 customer_id
 ,market_date
-,row_number() OVER (PARTITION by customer_id ORDER by customer_id) as visits
+,row_number() OVER (PARTITION by customer_id ORDER by market_date) as visits
 FROM customer_purchases
 WHERE market_date < '2022-04-29'
 
@@ -71,7 +71,7 @@ FROM (
 	FROM customer_purchases
 )
 WHERE visits = 1
-#subquery lets me filter using a column without calling the column in the main query!
+--subquery lets me filter using a column without calling the column in the main query!
 
 
 --END QUERY
@@ -87,6 +87,7 @@ Filter the visits to dates before April 29, 2022. */
 SELECT DISTINCT
 product_id
 ,customer_id
+,market_date
 ,  count() OVER (PARTITION by  customer_id ORDER by product_id) as repeat_purchases
 FROM customer_purchases
 WHERE market_date < '2022-04-29'
@@ -185,7 +186,7 @@ market_date
 FROM temp.ranked_sales
 WHERE highest_sales == 142
 
-#not the most efficient code to pull the lowest sales but i was tired lol
+--not the most efficient code to pull the lowest sales but i was tired lol
 
 
 --END QUERY
@@ -212,7 +213,7 @@ SELECT DISTINCT
 vendor_id	
 ,product_id
 , original_price
-,sum(original_price*5) as bulk_purchase
+,(original_price*5) as bulk_purchase
 FROM vendor_inventory
 GROUP by vendor_id, product_id;
 
@@ -250,7 +251,7 @@ SELECT *
 FROM product
 WHERE product_qty_type = 'unit'
 
-#how do i change to our timezone?
+--how do i change to our timezone?
 
 --END QUERY
 
