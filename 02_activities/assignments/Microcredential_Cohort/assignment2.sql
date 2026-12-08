@@ -227,7 +227,7 @@ FROM customer;
 SELECT 
 vendor_id
 , product_id
-, sum(total_customers*bulk_purchase) as product_total
+, round(total_customers*bulk_purchase) as product_total
 FROM temp.vendor_i
 CROSS JOIN temp.cust
 GROUP by vendor_id, product_id
@@ -247,7 +247,7 @@ DROP TABLE if EXISTS temp.product_units;
 CREATE TABLE if NOT EXISTS temp.product_units as
 
 SELECT *
-, datetime('NOW') as snap_timestamp
+, datetime('NOW') as snapshot_timestamp
 FROM product
 WHERE product_qty_type = 'unit'
 
@@ -264,7 +264,7 @@ DROP TABLE if EXISTS temp.product_units;
 CREATE TABLE if NOT EXISTS temp.product_units as
 
 SELECT *
-, datetime('NOW') as snap_timestamp
+, datetime('NOW') as snapshot_timestamp
 FROM product
 WHERE product_qty_type = 'unit';
 
@@ -288,7 +288,7 @@ DROP TABLE if EXISTS temp.product_units;
 CREATE TABLE if NOT EXISTS temp.product_units as
 
 SELECT *
-, datetime('NOW') as snap_timestamp
+, datetime('NOW') as snapshot_timestamp
 FROM product
 WHERE product_qty_type = 'unit';
 
@@ -327,7 +327,7 @@ DROP TABLE if EXISTS temp.product_units;
 CREATE TABLE if NOT EXISTS temp.product_units as
 
 SELECT *
-, datetime('NOW') as snap_timestamp
+, datetime('NOW') as snapshot_timestamp
 FROM product
 WHERE product_qty_type = 'unit';
 
