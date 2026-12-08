@@ -151,7 +151,41 @@ HINT: There are a possibly a few ways to do this query, but if you're struggling
 with a UNION binding them. */
 --QUERY 7
 
+DROP TABLE IF EXISTS temp.sales_group_date;
+CREATE TABLE IF NOT EXISTS temp.sales_group_dates as 
 
+SELECT 
+market_date
+,sum(quantity*cost_per_quantity) as  total_sales
+FROM customer_purchases
+Group by market_date;
+
+DROP TABLE IF EXISTS temp.ranked_sales;
+CREATE TABLE IF NOT EXISTS temp.ranked_sales as
+
+SELECT
+market_date
+,total_sales
+, rank() OVER (Order by total_sales DESC) as highest_sales
+FROM temp.sales_group_dates;
+
+SELECT 
+market_date
+,total_sales
+,highest_sales
+FROM temp.ranked_sales
+WHERE highest_sales == 1
+
+UNION
+
+SELECT
+market_date
+,total_sales
+,highest_sales
+FROM temp.ranked_sales
+WHERE highest_sales == 142
+
+#not the most efficient code to pull the lowest sales but i was tired lol
 
 
 --END QUERY
@@ -172,7 +206,30 @@ How many customers are there (y).
 Before your final group by you should have the product of those two queries (x*y).  */
 --QUERY 8
 
+DROP TABLE if EXISTS temp.vendor_i;
+CREATE TABLE if NOT EXISTS temp.vendor_i as
+SELECT DISTINCT
+vendor_id	
+,product_id
+, original_price
+,sum(original_price*5) as bulk_purchase
+FROM vendor_inventory
+GROUP by vendor_id, product_id;
 
+DROP TABLE if EXISTS temp.cust;
+CREATE TABLE if NOT EXISTS temp.cust as 
+
+SELECT DISTINCT
+count(customer_id) as total_customers
+FROM customer;
+
+SELECT 
+vendor_id
+, product_id
+, sum(total_customers*bulk_purchase) as product_total
+FROM temp.vendor_i
+CROSS JOIN temp.cust
+GROUP by vendor_id, product_id
 
 
 --END QUERY
@@ -185,8 +242,15 @@ It should use all of the columns from the product table, as well as a new column
 Name the timestamp column `snapshot_timestamp`. */
 --QUERY 9
 
+DROP TABLE if EXISTS temp.product_units;
+CREATE TABLE if NOT EXISTS temp.product_units as
 
+SELECT *
+, datetime('NOW') as snap_timestamp
+FROM product
+WHERE product_qty_type = 'unit'
 
+#how do i change to our timezone?
 
 --END QUERY
 
@@ -195,7 +259,19 @@ Name the timestamp column `snapshot_timestamp`. */
 This can be any product you desire (e.g. add another record for Apple Pie). */
 --QUERY 10
 
+DROP TABLE if EXISTS temp.product_units;
+CREATE TABLE if NOT EXISTS temp.product_units as
 
+SELECT *
+, datetime('NOW') as snap_timestamp
+FROM product
+WHERE product_qty_type = 'unit';
+
+INSERT INTO product_units
+VALUES(24, 'Brownies', '2 "', 3, 'unit', datetime('now'));
+
+SELECT * 
+FROM product_units
 
 
 --END QUERY
@@ -207,7 +283,22 @@ This can be any product you desire (e.g. add another record for Apple Pie). */
 HINT: If you don't specify a WHERE clause, you are going to have a bad time.*/
 --QUERY 11
 
+DROP TABLE if EXISTS temp.product_units;
+CREATE TABLE if NOT EXISTS temp.product_units as
 
+SELECT *
+, datetime('NOW') as snap_timestamp
+FROM product
+WHERE product_qty_type = 'unit';
+
+INSERT INTO product_units
+VALUES(24, 'Brownies', '2 "', 3, 'unit', datetime('now'));
+
+DELETE FROM product_units
+WHERE product_id = 24;
+
+SELECT * 
+FROM product_units
 
 
 --END QUERY
@@ -231,7 +322,40 @@ Finally, make sure you have a WHERE statement to update the right row,
 When you have all of these components, you can run the update statement. */
 --QUERY 12
 
+DROP TABLE if EXISTS temp.product_units;
+CREATE TABLE if NOT EXISTS temp.product_units as
 
+SELECT *
+, datetime('NOW') as snap_timestamp
+FROM product
+WHERE product_qty_type = 'unit';
+
+INSERT INTO product_units
+VALUES(24, 'Brownies', '2 "', 3, 'unit', datetime('now'));
+
+ALTER TABLE product_units
+ADD current_quantity INT;
+
+DROP TABLE IF EXISTS temp.recent_quantity;
+CREATE TABLE IF NOT EXISTS temp.recent_quantity as
+
+SELECT
+max(market_date) as most_recent
+,product_id
+,quantity
+FROM vendor_inventory
+GROUP by	product_id;
+
+UPDATE product_units
+SET current_quantity = recent_quantity.quantity
+FROM recent_quantity
+WHERE product_units.product_id = recent_quantity.product_id;
+
+UPDATE product_units
+SET current_quantity = 0
+WHERE current_quantity ISNULL
+
+#kind of sloppy code... apologies
 
 
 --END QUERY
