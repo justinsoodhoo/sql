@@ -356,7 +356,7 @@ UPDATE product_units
 SET current_quantity = 0
 WHERE current_quantity ISNULL
 
-#kind of sloppy code... apologies
+--kind of sloppy code... apologies
 
 
 --END QUERY
